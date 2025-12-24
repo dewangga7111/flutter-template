@@ -5,19 +5,28 @@
 ```
 App Start
     ↓
-Login Page
+Splash Screen (3 seconds + auth check)
+    ↓
+├─ User logged in? → Home Page
+└─ Not logged in? → Login Page
     ↓ (after successful login)
 Home Page
     ↓ (click Posts button)
-Posts List Page
+Posts List Page (Cubit)
     ↓ (click on a post)
-Post Detail Page
+Post Detail Page (Cubit)
 ```
 
-## Features Added
+## Features Implemented
+
+### 0. Splash Screen Feature
+Auto-login check with branded splash.
+
+**Files Created:**
+- [splash_page.dart](lib/features/splash/presentation/pages/splash_page.dart) - Splash screen with 3-second delay
 
 ### 1. Authentication Feature
-Complete auth feature following Clean Architecture.
+Complete auth feature following Clean Architecture using **Cubit**.
 
 #### Files Created:
 
@@ -46,12 +55,19 @@ Dashboard with navigation to other features.
 
 ## How It Works
 
+### Splash Screen Flow
+
+1. **App starts** → Shows Splash Screen for 3 seconds
+2. **AuthCubit checks SharedPreferences** via GetCurrentUser UseCase
+3. **If user found** → Navigate to Home Page (auto-login!)
+4. **If no user** → Navigate to Login Page
+
 ### Login Flow
 
-1. **User opens app** → Shows Login Page
-2. **User enters email & password** → Any email with min 3 char password works (demo mode)
+1. **User on Login Page** → Enters email & password
+2. **Any email with min 3 char password works** (demo mode)
 3. **AuthCubit processes login** → Calls Login UseCase
-4. **UseCase calls Repository** → Repository saves user to local storage
+4. **UseCase calls Repository** → Repository saves user to SharedPreferences
 5. **Success** → Navigate to Home Page
 
 ### Home Page
@@ -204,14 +220,16 @@ void main() async {
 
 ## Routing Summary
 
-| From | To | Trigger |
-|------|------|---------|
-| Login | Home | Successful login |
-| Home | Posts List | Click Posts card |
-| Posts List | Post Detail | Click on a post |
-| Post Detail | Posts List | Back button |
-| Posts List | Home | Back button |
-| Home | Login | Logout |
+| From | To | Trigger | State Manager |
+|------|------|---------|---------------|
+| Splash | Home | User logged in | AuthCubit |
+| Splash | Login | No user found | AuthCubit |
+| Login | Home | Successful login | AuthCubit |
+| Home | Posts List | Click Posts card | PostsCubit |
+| Posts List | Post Detail | Click on a post | PostDetailCubit |
+| Post Detail | Posts List | Back button | - |
+| Posts List | Home | Back button | - |
+| Home | Login | Logout | AuthCubit |
 
 ## Dependencies Used
 

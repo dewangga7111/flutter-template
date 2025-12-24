@@ -1,17 +1,18 @@
 # Flutter Clean Architecture Template
 
-A production-ready Flutter template implementing **Clean Architecture** with **BLoC** and **Cubit** state management patterns.
+A production-ready Flutter template implementing **Clean Architecture** with **Cubit** state management.
 
 ## 🚀 Features
 
 - ✅ **Clean Architecture** - Three-layer separation (Domain, Data, Presentation)
-- ✅ **BLoC Pattern** - Event-driven state management example
-- ✅ **Cubit Pattern** - Simplified state management example
+- ✅ **Cubit Pattern** - Consistent state management across all features
+- ✅ **Authentication** - Complete auth flow with auto-login
+- ✅ **Splash Screen** - 3-second splash with auth check
 - ✅ **Dependency Injection** - GetIt for managing dependencies
 - ✅ **Offline Support** - Automatic caching with SharedPreferences
 - ✅ **Network Awareness** - Automatic fallback to cache when offline
 - ✅ **Error Handling** - Either pattern for functional error handling
-- ✅ **Working Example** - Posts feature demonstrating all concepts
+- ✅ **Working Examples** - Auth, Home, and Posts features
 
 ## 📁 Project Structure
 
@@ -25,20 +26,20 @@ lib/
 │   └── usecases/                  # Base use case
 │
 ├── features/                      # Feature modules
-│   └── posts/
-│       ├── data/                  # Data layer
-│       │   ├── datasources/       # Remote & Local data sources
-│       │   ├── models/            # Data models
-│       │   └── repositories/      # Repository implementations
-│       ├── domain/                # Domain layer
-│       │   ├── entities/          # Business entities
-│       │   ├── repositories/      # Repository interfaces
-│       │   └── usecases/          # Use cases
-│       └── presentation/          # Presentation layer
-│           ├── bloc/              # BLoC (event-driven)
-│           ├── cubit/             # Cubit (method-driven)
-│           ├── pages/             # UI pages
-│           └── widgets/           # Reusable widgets
+│   ├── auth/                      # Authentication feature
+│   │   ├── data/
+│   │   ├── domain/
+│   │   └── presentation/
+│   │       └── cubit/             # AuthCubit
+│   ├── home/                      # Home dashboard feature
+│   │   └── presentation/
+│   ├── posts/                     # Posts feature
+│   │   ├── data/
+│   │   ├── domain/
+│   │   └── presentation/
+│   │       └── cubit/             # PostsCubit, PostDetailCubit
+│   └── splash/                    # Splash screen feature
+│       └── presentation/
 │
 └── main.dart                      # App entry point
 ```
@@ -69,31 +70,31 @@ Handles all data operations.
 User interface and state management.
 
 **Components:**
-- **BLoC/Cubit**: State management
+- **Cubit**: State management (consistent across all features)
 - **Pages**: Screen widgets
 - **Widgets**: Reusable components
 
 **Example**: [lib/features/posts/presentation/](lib/features/posts/presentation/)
 
-## 🎨 BLoC vs Cubit
+## 🎨 State Management - Cubit Only
 
-### Cubit (Simpler)
-Used for straightforward state management.
+This project uses **Cubit exclusively** for all state management to maintain consistency.
 
-**Example**: Posts List Page
+**Why Cubit?**
+- ✅ Simpler and more consistent
+- ✅ Direct method calls
+- ✅ Less boilerplate
+- ✅ Sufficient for all use cases
+
+**Example**:
 ```dart
 // Call method directly
 context.read<PostsCubit>().loadPosts();
+context.read<AuthCubit>().login(email, password);
+context.read<PostDetailCubit>().loadPostDetail(1);
 ```
 
-### BLoC (Event-driven)
-Used for complex state management with event tracking.
-
-**Example**: Post Detail Page
-```dart
-// Dispatch event
-context.read<PostDetailBloc>().add(LoadPostDetail(postId: 1));
-```
+See [STATE_MANAGEMENT.md](STATE_MANAGEMENT.md) for detailed documentation.
 
 ## 📦 Dependencies
 
@@ -132,6 +133,9 @@ flutter run -d <device-id>
 - **[ARCHITECTURE.md](ARCHITECTURE.md)** - Detailed architecture explanation
 - **[QUICK_REFERENCE.md](QUICK_REFERENCE.md)** - Quick reference guide
 - **[PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md)** - Complete project overview
+- **[STATE_MANAGEMENT.md](STATE_MANAGEMENT.md)** - Cubit-only architecture guide
+- **[NAVIGATION_GUIDE.md](NAVIGATION_GUIDE.md)** - Navigation flow guide
+- **[SPLASH_SCREEN.md](SPLASH_SCREEN.md)** - Splash screen documentation
 
 ## 💡 Usage Examples
 
@@ -255,21 +259,37 @@ blocTest<PostsCubit, PostsState>(
 );
 ```
 
-## 📱 Example Feature: Posts
+## 📱 Features Included
 
-The template includes a complete **Posts** feature demonstrating:
+### 1. Authentication (AuthCubit)
+- Login with email/password
+- Auto-login on app restart
+- Logout functionality
+- User session management
 
-### Posts List Page (Cubit)
+### 2. Splash Screen
+- 3-second branded splash
+- Auto-checks login status
+- Smooth navigation
+
+### 3. Home Dashboard
+- Personalized welcome
+- Quick action cards
+- Navigate to Posts
+- User menu with logout
+
+### 4. Posts Feature
+**Posts List (PostsCubit)**:
 - Fetches posts from API
 - Caches automatically
 - Works offline
 - Pull-to-refresh
 - Error handling with retry
 
-### Post Detail Page (BLoC)
+**Post Detail (PostDetailCubit)**:
 - Fetches single post
-- Event-driven state management
 - Loading, success, and error states
+- Retry on failure
 
 ## 🌐 API
 
@@ -312,16 +332,32 @@ flutter pub outdated
 6. ✅ Implement proper `props` in states
 7. ✅ Use const constructors where possible
 
-## 📊 Data Flow
+## 📊 Complete App Flow
 
+```
+App Start
+    ↓
+Splash Screen (3s + auth check)
+    ↓
+├─ Logged in? → Home Page
+└─ Not logged in? → Login Page
+    ↓
+Login (AuthCubit)
+    ↓
+Home Page
+    ↓
+Click "Posts" → Posts List (PostsCubit)
+    ↓
+Click Post → Post Detail (PostDetailCubit)
+```
+
+### Data Flow (Clean Architecture)
 ```
 User Interaction
     ↓
-  Widget
-    ↓
-BLoC/Cubit → UseCase → Repository → DataSource → API/Cache
-    ↓           ↓           ↓            ↓
-  State ←── Entity ←── Model ←──── JSON
+Widget → Cubit → UseCase → Repository → DataSource → API/Cache
+    ↓       ↓        ↓           ↓            ↓
+  State ← Entity ← Model ←──── JSON
     ↓
 UI Update
 ```
